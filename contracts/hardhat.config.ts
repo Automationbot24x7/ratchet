@@ -12,13 +12,12 @@ try {
 // Public QoreChain EVM endpoints.
 export default defineConfig({
   plugins: [hardhatToolboxViemPlugin],
+  // One profile for tests and deploys, so the tested bytecode is the deployed
+  // bytecode. viaIR keeps the approval-text builder within the stack limit.
   solidity: {
     profiles: {
-      default: { version: "0.8.28" },
-      production: {
-        version: "0.8.28",
-        settings: { optimizer: { enabled: true, runs: 200 } },
-      },
+      default: { version: "0.8.28", settings: { optimizer: { enabled: true, runs: 200 }, viaIR: true } },
+      production: { version: "0.8.28", settings: { optimizer: { enabled: true, runs: 200 }, viaIR: true } },
     },
   },
   networks: {

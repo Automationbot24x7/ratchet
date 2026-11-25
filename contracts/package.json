@@ -3,13 +3,16 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "A Hardhat 3 project for the QoreChain EVM, with a helper that opens the EVM authorisation window.",
+  "description": "Ratchet: lending-pool risk settings that are easy to tighten and hard to loosen, on the QoreChain EVM.",
   "scripts": {
     "build": "hardhat build",
-    "test": "hardhat test",
+    "test": "hardhat test nodejs",
+    "ratchet": "tsx scripts/ratchet.ts",
+    "demo": "tsx scripts/demo.ts",
     "window": "tsx --env-file=.env scripts/window.ts",
-    "deploy:testnet": "hardhat ignition deploy ignition/modules/Counter.ts --network qorechainTestnet",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:prod": "hardhat build --build-profile production",
+    "web:data": "tsx scripts/web-data.ts"
   },
   "dependencies": {
     "@cosmjs/stargate": "^0.39.0",

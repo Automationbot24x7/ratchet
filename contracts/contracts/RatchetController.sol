@@ -405,9 +405,11 @@ contract RatchetController {
         uint256 cur = target.riskParam(param);
         if (cur != from) revert StaleApproval(param, cur, from);
         if (r.saferUp ? to >= cur : to <= cur) revert NotLooser(param, cur, to);
-        if (r.saferUp ? to < r.loosest : to > r.loosest) revert OutOfBounds(param, to);
         step = r.saferUp ? cur - to : to - cur;
+        // The cap is checked first: a request too big for one epoch is refused
+        // as such even when it would also cross the hard bound.
         if (step > r.maxStep) revert StepOverCap(param, step, r.maxStep);
+        if (r.saferUp ? to < r.loosest : to > r.loosest) revert OutOfBounds(param, to);
     }
 
     /// @dev The guardian's registered ML-DSA-87 key must verify the signature

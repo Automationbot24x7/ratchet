@@ -1,0 +1,66 @@
+{
+  "network": "qorechain-diana",
+  "evmChainId": 9800,
+  "evmRpc": "https://evm-testnet.qore.host",
+  "MockPool": "0x8556d0a4Feb8e7379eE7ca4392F448f0AAD3f8Dc",
+  "RatchetController": "0x4A1f95c6c227deD5De3B4F9B6e531073A1223Af6",
+  "deployBlock": 10744913,
+  "deployer": {
+    "evm": "0xa3a67aC2d9aB4804Caa58f3973f2d375be11baaE",
+    "cosmos": "qor15wn84ske4dyqfj493uuh8uknwklprw4wstxswu"
+  },
+  "steward": {
+    "evm": "0xb79b56b44099d5CbfFe0023f99B8D649135053E6",
+    "cosmos": "qor1k7d4ddzqn82uhllqqglenwxkfyf4q5lxnmsgg9"
+  },
+  "guardian": {
+    "evm": "0x6F36F88a1d1Ff55f86bfd2d8997b0aaBa5cEe321",
+    "cosmos": "qor1dum03zsarl64lp4l6tvfj7c24wjuacep8jz3rs"
+  },
+  "config": {
+    "start": {
+      "ltvBps": "8000",
+      "borrowCap": "1000000000000000000000000",
+      "feeFloorBps": "50"
+    },
+    "delayBlocks": "60",
+    "graceBlocks": "57600",
+    "epochBlocks": "57600",
+    "rules": [
+      {
+        "name": "ltv_bps",
+        "saferUp": false,
+        "tightest": "0",
+        "loosest": "9000",
+        "maxStep": "500"
+      },
+      {
+        "name": "borrow_cap",
+        "saferUp": false,
+        "tightest": "0",
+        "loosest": "5000000000000000000000000",
+        "maxStep": "250000000000000000000000"
+      },
+      {
+        "name": "fee_floor_bps",
+        "saferUp": true,
+        "tightest": "2000",
+        "loosest": "0",
+        "maxStep": "25"
+      },
+      {
+        "name": "paused",
+        "saferUp": true,
+        "tightest": "1",
+        "loosest": "0",
+        "maxStep": "1"
+      }
+    ]
+  },
+  "txs": {
+    "MockPool": "0x3aa6fa6fdb6520bca26f9a019578e47332a8d3fbbef67f5dbbce10d2d7e32a2a",
+    "RatchetController": "0xab0d5cd176d74d64c4b55675c3f0c33806133d1ca07515011b4f88d0bc1404ab",
+    "attach": "0xba407df3b23e9498c93c9d090810c381855ae576c718095f5108effcb18cc8bd"
+  },
+  "deployedAt": "2026-11-25T19:16:53.920Z"
+}

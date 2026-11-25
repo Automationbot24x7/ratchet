@@ -80,8 +80,9 @@ describe("Ratchet", async () => {
     return publicClient.getBlockNumber();
   }
 
-  async function deploy(opts: { delay?: bigint; epoch?: bigint } = {}) {
-    const pool = await viem.deployContract("MockPool", [START[0], START[1], START[2]]);
+  async function deploy(opts: { delay?: bigint; epoch?: bigint; start?: bigint[] } = {}) {
+    const s = opts.start ?? START;
+    const pool = await viem.deployContract("MockPool", [s[0], s[1], s[2]]);
     const ctl = await viem.deployContract("RatchetController", [
       pool.address,
       steward.account.address,
@@ -260,12 +261,23 @@ describe("Ratchet", async () => {
       2000n,
       500n,
     ]);
+    // The headline case: a genuine guardian signature asking 70% -> 105% (+35 points).
     const huge = await freshLoosen(ctl, pool, LTV, 10500n);
-    await viem.assertions.revertWithCustomErrorWithArgs(ctl.write.queue([huge, await sign(ctl, huge)]), ctl, "OutOfBounds", [
+    await viem.assertions.revertWithCustomErrorWithArgs(ctl.write.queue([huge, await sign(ctl, huge)]), ctl, "StepOverCap", [
       LTV,
-      10500n,
+      3500n,
+      500n,
     ]);
     assert.equal(await ctl.read.nonce(), 0n);
+  });
+
+  it("refuses a small loosening that would cross the hard bound", async () => {
+    const { pool, ctl } = await deploy({ start: [8800n, START[1], START[2]] });
+    const a = await freshLoosen(ctl, pool, LTV, 9100n); // +300 is inside the cap, 9100 is past 9000
+    await viem.assertions.revertWithCustomErrorWithArgs(ctl.write.queue([a, await sign(ctl, a)]), ctl, "OutOfBounds", [
+      LTV,
+      9100n,
+    ]);
   });
 
   it("spends the epoch budget across several loosenings and refills it next epoch", async () => {
