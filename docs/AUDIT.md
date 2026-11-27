@@ -2,14 +2,30 @@
 
 Two-stage QCAI audit, setting **"Ethereum (EVM/Solidity)"** for both stages (the QoreChain CosmWasm setting does not apply to Solidity, and EVM settings show quantum readiness as "Not scored", which the Builder FAQ says is expected).
 
-| Stage | Date | Report | Scope |
-|---|---|---|---|
-| 1 | _pending_ | `docs/audit/` | `RatchetController.sol`, `MockPool.sol` |
-| 2 | _pending_ | `docs/audit/` | same files after working through Stage 1 |
+| Stage | Run (UTC) | Report | Score | Findings |
+|---|---|---|---|---|
+| 1 | 2026-11-27 08:38 | [public report QCAIA-1795768715373-9C47CDD2](https://dashboard.qorechain.io/audits/QCAIA-1795768715373-9C47CDD2), PDF [QCAI-stage1-2026-11-27.pdf](audit/QCAI-stage1-2026-11-27.pdf), input [stage1-input-Ratchet.flat.sol](audit/stage1-input-Ratchet.flat.sol) | 72 (medium) | 0 critical, 1 high, 2 medium, 1 low, 1 info |
+| 2 | _pending_ | | | |
+
+Input for both stages: `MockPool.sol` and `RatchetController.sol` flattened into one file, no other changes. The run time comes from the report id (milliseconds since 1970); the PDF is the public report page printed on the same day.
 
 ## Stage 1 findings and what was done
 
-_To be filled after the Stage 1 run: one line per finding with the action taken (fixed in commit X, regression test "name", or false positive and why)._
+| # | Severity | Finding (QCAI wording, short) | Verdict | What was done | Test |
+|---|---|---|---|---|---|
+| S1-1 | High | Missing access control on critical functions (`MockPool.sol:39`): `attach` and `setRiskParam` | False positive | `setRiskParam` already reverts unless `msg.sender` is the attached controller, and with no controller attached nobody can write; `attach` is deployer-only and one-time. No contract change; added an explicit regression test of every writer before and after attach. | `audit S1-1: the pool takes no writes before attach, and only the controller's after` |
+| S1-2 | Medium | Potential overflow in epoch calculation (`currentEpoch`) | Partly valid, fixed | `block.number / epochBlocks` cannot overflow, and `epochBlocks` is never zero (constructor check). Following the finding showed a real neighbour: the deployer could set `graceBlocks` near `2^64`, and then `eta + graceBlocks` would overflow and make every `execute` (and the status view) revert. The constructor now bounds delay, grace and epoch to `MAX_BLOCKS` (10,000,000). | `audit S1-2: delay, grace and epoch lengths are bounded, so eta + grace can never overflow` |
+| S1-3 | Medium | Race condition in queue execution (`execute`) | False positive (by design) | A transaction executes atomically; the item is marked `Executed` before the external call, so a second `execute` of the same id reverts `NotQueued`. Two approvals for the same dial both carry the `from` value they were signed against: whichever executes first moves the dial and the other becomes `Stale` and can never apply. Added a regression test of exactly that race. | `audit S1-3: two approvals racing for one dial ...`; existing *an approval goes stale when the steward tightens during the delay* |
+| S1-4 | Low | Unbounded range in `historyRange` | Valid, fixed | The view is already clipped to the history length, but one call could still return the whole history. It now returns at most `MAX_PAGE` (200) lines per call and checks `start` before adding, so `start + count` cannot overflow. The status page pages through. | `audit S1-4: historyRange returns at most MAX_PAGE lines per call and pages cleanly` |
+| S1-5 | Info | No ERC compliance | False positive | Ratchet is an access-control module for risk settings, not a token; no ERC standard applies. The target is reached through a two-function interface (`IRiskTarget`) so any pool can plug in. | none needed |
+
+Other notes in the report:
+
+- *Cache `target.riskParam` in `_checkLoosen`*: it is read once per call already.
+- *Bound the `queue_` array*: every entry needs a fresh nonce and a valid guardian ML-DSA-87 signature, so only the guardian key can grow it, and reads go by id (`pendingAt`). No change.
+- *Assembly for `_hex`*: it runs only when an approval is built or checked; readability wins over a few hundred gas.
+
+The fixes changed the contract, so it was **redeployed (v2)** and the whole demo was run again on the v2 addresses; the v1 deployment and its demo record are kept in `contracts/deployments/v1/`.
 
 ## PQC design (what the auditor cannot score yet)
 

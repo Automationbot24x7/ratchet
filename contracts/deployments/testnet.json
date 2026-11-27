@@ -2,9 +2,9 @@
   "network": "qorechain-diana",
   "evmChainId": 9800,
   "evmRpc": "https://evm-testnet.qore.host",
-  "MockPool": "0x8556d0a4Feb8e7379eE7ca4392F448f0AAD3f8Dc",
-  "RatchetController": "0x4A1f95c6c227deD5De3B4F9B6e531073A1223Af6",
-  "deployBlock": 10744913,
+  "MockPool": "0x9221df33e0204F0417ec4df962BE3F959C4c02b3",
+  "RatchetController": "0x8EcB8C41aF0EFdb650f8797774140144aE2493a9",
+  "deployBlock": 10839456,
   "deployer": {
     "evm": "0xa3a67aC2d9aB4804Caa58f3973f2d375be11baaE",
     "cosmos": "qor15wn84ske4dyqfj493uuh8uknwklprw4wstxswu"
@@ -58,9 +58,10 @@
     ]
   },
   "txs": {
-    "MockPool": "0x3aa6fa6fdb6520bca26f9a019578e47332a8d3fbbef67f5dbbce10d2d7e32a2a",
-    "RatchetController": "0xab0d5cd176d74d64c4b55675c3f0c33806133d1ca07515011b4f88d0bc1404ab",
-    "attach": "0xba407df3b23e9498c93c9d090810c381855ae576c718095f5108effcb18cc8bd"
+    "deployerWindow": "8D7602666EC5AA094271C1D15A9FE35CE0D3A32B4C876C227E378ABC279597BB",
+    "MockPool": "0x7955e8262ea0e58372289788382b7585fb2a54b2ed3075c3b148d65cae8da389",
+    "RatchetController": "0xeff269989ce1145b9203a4a4ae8e72361f2f63edec93808aa72a3a82359ce86d",
+    "attach": "0xf6f96df4113563a1f63da3b6ea14f136d89c314c28f19faeff23abae5d5ef709"
   },
-  "deployedAt": "2026-11-25T19:16:53.920Z"
+  "deployedAt": "2026-11-27T08:42:13.511Z"
 }

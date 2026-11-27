@@ -40,6 +40,12 @@ contract RatchetController {
     /// @notice pqcKeyStatus algorithm id of ML-DSA-87.
     uint8 public constant ML_DSA_87 = 1;
     uint256 public constant MAX_PARAMS = 16;
+    /// @notice Upper bound for delay, grace and epoch lengths (about 5 months
+    /// at 1.5 s blocks). Keeps `eta + graceBlocks` far from uint64 overflow, so
+    /// a misconfigured deployment cannot make `execute` revert forever.
+    uint64 public constant MAX_BLOCKS = 10_000_000;
+    /// @notice Most history lines one `historyRange` call returns.
+    uint256 public constant MAX_PAGE = 200;
 
     enum Op {
         Loosen,
@@ -196,6 +202,7 @@ contract RatchetController {
         if (
             address(target_) == address(0) || steward_ == address(0) || guardian_ == address(0)
                 || graceBlocks_ == 0 || epochBlocks_ == 0 || rules_.length == 0 || rules_.length > MAX_PARAMS
+                || delayBlocks_ > MAX_BLOCKS || graceBlocks_ > MAX_BLOCKS || epochBlocks_ > MAX_BLOCKS
         ) revert BadConfig();
         for (uint256 i; i < rules_.length; ++i) {
             Rule memory r = rules_[i];
@@ -378,8 +385,11 @@ contract RatchetController {
         return history.length;
     }
 
-    /// @notice History lines [start, start + count), clipped to the end.
+    /// @notice History lines [start, start + count), clipped to the end and to
+    /// MAX_PAGE lines per call (page through longer histories).
     function historyRange(uint256 start, uint256 count) external view returns (Entry[] memory out) {
+        if (count > MAX_PAGE) count = MAX_PAGE;
+        if (start >= history.length) return new Entry[](0);
         uint256 end = start + count;
         if (end > history.length) end = history.length;
         if (start >= end) return new Entry[](0);

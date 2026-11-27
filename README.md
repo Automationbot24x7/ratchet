@@ -13,8 +13,8 @@ The headline: on testnet, a *valid* guardian signature asking to take LTV from 7
 
 | What | Address |
 |---|---|
-| RatchetController | `0x4A1f95c6c227deD5De3B4F9B6e531073A1223Af6` (`qor1fg0et3kzyl0dth3mf7dku5cswwsjywhk3pm9js`) |
-| MockPool | `0x8556d0a4Feb8e7379eE7ca4392F448f0AAD3f8Dc` (`qor1s4tdpf87hrnn08h8efpe9azg7z4d87xufzez6h`) |
+| RatchetController (v2) | `0x8EcB8C41aF0EFdb650f8797774140144aE2493a9` (`qor13m9ccsd0pm7mv58c09mhg9qpgjhzfyafu2yd48`) |
+| MockPool (v2) | `0x9221df33e0204F0417ec4df962BE3F959C4c02b3` (`qor1jgsa7vlqyp8sg9lvfhuk903ljkwycq4nm2c2qt`) |
 | Steward (hot key) | `qor1k7d4ddzqn82uhllqqglenwxkfyf4q5lxnmsgg9` / `0xb79b56b44099d5CbfFe0023f99B8D649135053E6` |
 | Guardian (cold key, ML-DSA-87 registered) | `qor1dum03zsarl64lp4l6tvfj7c24wjuacep8jz3rs` / `0x6F36F88a1d1Ff55f86bfd2d8997b0aaBa5cEe321` |
 | Deployer and relayer | `qor15wn84ske4dyqfj493uuh8uknwklprw4wstxswu` / `0xa3a67aC2d9aB4804Caa58f3973f2d375be11baaE` |
@@ -23,22 +23,22 @@ Status page (reads the chain, no wallet): `web/` (run it with any static server;
 
 ### The demo, as real transactions
 
-All from `npm run demo` ([`scripts/demo.ts`](contracts/scripts/demo.ts)); the full record with EVM and native hashes is [`contracts/deployments/demo.json`](contracts/deployments/demo.json). Hashes below are native transaction hashes, which the explorer indexes ([explore.qore.network](https://explore.qore.network), choose **Testnet** in its header). Note: the explorer shows the native wrapper of an EVM call as "success" even when the EVM call reverted; the EVM receipt (`eth_getTransactionReceipt`) has status 0, and the reasons below are the decoded reverts.
+v1 (before the audit fixes) is kept in `contracts/deployments/v1/`. All from `npm run demo` ([`scripts/demo.ts`](contracts/scripts/demo.ts)); the full record with EVM and native hashes is [`contracts/deployments/demo.json`](contracts/deployments/demo.json). Hashes below are native transaction hashes, which the explorer indexes ([explore.qore.network](https://explore.qore.network), choose **Testnet** in its header). Note: the explorer shows the native wrapper of an EVM call as "success" even when the EVM call reverted; the EVM receipt (`eth_getTransactionReceipt`) has status 0, and the reasons below are the decoded reverts.
 
 | # | Step | Result | Tx |
 |---|---|---|---|
-| 1 | Steward opens an EVM window with `allowed_targets = [controller]` (hybrid-signed native tx) | admitted | `1A1FB97C...` |
-| 2 | Steward lowers LTV 80% to 70% and pauses, one tx through the window | admitted | `F8BDCD04...` |
-| 3 | Steward key tries to raise LTV back to 75% | refused by the contract: `NotTighter(0, 7000, 7500)` | `47AD3FE5...` |
-| 4 | Steward key calls the pool directly (LTV 90%) | refused by the chain before mining: *"the window does not list 0x8556...f8Dc as an allowed recipient"* | not mined |
-| 5 | **Valid** guardian ML-DSA-87 signature asks LTV 70% to 105% | refused: `StepOverCap(0, 3500, 500)` | `961003FA...` |
-| 6 | Valid guardian signature asks LTV 70% to 75%, relayed by a hybrid-signed native `MsgCrossVMCall` | queued | `8E3A43D2...` |
+| 1 | Steward opens an EVM window with `allowed_targets = [controller]` (hybrid-signed native tx) | admitted | `BFCE6B09...` |
+| 2 | Steward lowers LTV 80% to 70% and pauses, one tx through the window | admitted | `1C6FB27D...` |
+| 3 | Steward key tries to raise LTV back to 75% | refused by the contract: `NotTighter(0, 7000, 7500)` | `34D9C039...` |
+| 4 | Steward key calls the pool directly (LTV 90%) | refused by the chain before mining: *"the window does not list 0x9221...02b3 as an allowed recipient"* | not mined |
+| 5 | **Valid** guardian ML-DSA-87 signature asks LTV 70% to 105% | refused: `StepOverCap(0, 3500, 500)` | `3B842BAB...` |
+| 6 | Valid guardian signature asks LTV 70% to 75%, relayed by a hybrid-signed native `MsgCrossVMCall` | queued | `758F018D...` |
 | 7 | Anyone tries to execute it before the delay | refused: `TooEarly` (eth_call) | |
-| 8 | After 60 blocks, executed | LTV is 75% | `DAEA9A04...` |
-| 9 | Same kind of approval signed by a different ML-DSA-87 key | refused: `BadSignature()` | `74121FA9...` |
-| 10 | The approval from step 6 sent again | refused: `BadNonce(1, 0)` | `74588DB1...` |
-| 11 | Valid approval for 75% to 76% queued, then executed after the delay | refused at execution: `EpochCapSpent(0, 500, 100, 500)`, this epoch's 5 points are spent | `D52B6EDB...`, `63165FA2...` |
-| 12 | Steward vetoes the waiting 75% to 76% loosening | vetoed | `826B288D...` |
+| 8 | After 60 blocks, executed | LTV is 75% | `D9D18649...` |
+| 9 | Same kind of approval signed by a different ML-DSA-87 key | refused: `BadSignature()` | `A4751324...` |
+| 10 | The approval from step 6 sent again | refused: `BadNonce(1, 0)` | `EB9B38E2...` |
+| 11 | Valid approval for 75% to 76% queued, then executed after the delay | refused at execution: `EpochCapSpent(0, 500, 100, 500)`, this epoch's 5 points are spent | `67652FE6...`, `03A96FE7...` |
+| 12 | Steward vetoes the waiting 75% to 76% loosening | vetoed | `CF9EA49F...` |
 
 ## How it works
 
@@ -66,10 +66,10 @@ op: loosen
 parameter: ltv_bps
 from: 7000
 to: 7500
-controller: 0x4a1f95c6c227ded5de3b4f9b6e531073a1223af6
+controller: 0x8ecb8c41af0efdb650f8797774140144ae2493a9
 evm chain: 9800
 nonce: 0
-valid until block: 10747967
+valid until block: 10842483
 ```
 
 It is signed inside the QoreX `signArbitrary` envelope (`qorechain-msg-v1|qorechain-diana|` + text), so the offline CLI and the QoreX wallet produce signatures over the same bytes. The contract builds the same text itself (`approvalText`) and the CLI refuses a file whose text does not match its fields.
@@ -93,7 +93,7 @@ Testnet settings: delay 60 blocks (about 90 s), grace and epoch 57,600 blocks (a
 ```
 cd contracts
 npm install
-npm test        # 20 passing
+npm test        # 24 passing
 ```
 
 [`test/Ratchet.ts`](contracts/test/Ratchet.ts) signs with real ML-DSA-87 keys from `@qorechain/sdk`. Hardhat's simulated network has no ML-DSA-87 precompile, so a mock sits at both precompile addresses and accepts only (key, signature, message) triples that the real library verified first. Highlights:
@@ -107,7 +107,7 @@ npm test        # 20 passing
 ## Security docs
 
 - [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md): what Ratchet stops and, plainly, what it does not (a stolen steward key can still pause: that is the design).
-- **Audit:** two-stage QCAI audit, reports in [docs/audit/](docs/audit/), every Stage 1 finding mapped in [docs/AUDIT.md](docs/AUDIT.md).
+- **Audit:** two-stage QCAI audit (setting "Ethereum (EVM/Solidity)"). Stage 1 (score 72, 5 findings) is worked through finding by finding in [docs/AUDIT.md](docs/AUDIT.md): two fixes with regression tests, three documented false positives, then a v2 redeploy. Reports in [docs/audit/](docs/audit/).
 
 ## Run it yourself
 

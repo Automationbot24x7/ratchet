@@ -99,7 +99,9 @@ async function load() {
     : `<p class="empty">No demo record yet.</p>`;
 
   // History, newest first
-  const hist = await read("historyRange", [0n, hlen]);
+  // historyRange returns at most 200 lines per call: page through.
+  const hist = [];
+  for (let start = 0n; start < hlen; start += 200n) hist.push(...(await read("historyRange", [start, 200n])));
   $("history").innerHTML = hist
     .map((e) => `<li><span class="blk">#${e.blockNumber}</span><span>${esc(sentence(e, names))}<br><span class="who">by ${short(e.actor)}</span></span></li>`)
     .reverse()

@@ -154,7 +154,7 @@ export async function sendNative(acc: UnifiedAccount, address: Hex, abi: any[], 
     funds: [],
     async: false,
   });
-  const r = await nativeTx(acc, [m], { gas: "4000000", fee: "400000" });
+  const r = await nativeTx(acc, [m], { gas: "1500000", fee: "150000" });
   if (r.code !== 0) throw new Error(`native relay failed (code ${r.code}): ${r.rawLog.slice(0, 300)}`);
   return { hash: r.hash, status: "success", gasUsed: r.gasUsed, block: r.height, lane: "native" };
 }

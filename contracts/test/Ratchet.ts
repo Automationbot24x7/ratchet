@@ -472,6 +472,70 @@ describe("Ratchet", async () => {
     );
   });
 
+  // ------------------------------------------------- QCAI stage 1 follow-ups
+
+  it("audit S1-1: the pool takes no writes before attach, and only the controller's after", async () => {
+    const pool = await viem.deployContract("MockPool", [START[0], START[1], START[2]]);
+    for (const who of [deployer, steward, stranger]) {
+      await viem.assertions.revertWithCustomError(pool.write.setRiskParam([LTV, 9000n], { account: who.account }), pool, "NotController");
+    }
+    await viem.assertions.revertWithCustomError(pool.write.attach([stranger.account.address], { account: stranger.account }), pool, "NotController");
+    await pool.write.attach([steward.account.address]); // any controller address; here an EOA stands in
+    await pool.write.setRiskParam([LTV, 7000n], { account: steward.account });
+    for (const who of [deployer, stranger]) {
+      await viem.assertions.revertWithCustomError(pool.write.setRiskParam([LTV, 9000n], { account: who.account }), pool, "NotController");
+    }
+    await viem.assertions.revertWithCustomError(pool.write.attach([deployer.account.address]), pool, "AlreadyAttached");
+    await viem.assertions.revertWithCustomError(pool.read.riskParam([4]), pool, "UnknownParam");
+  });
+
+  it("audit S1-2: delay, grace and epoch lengths are bounded, so eta + grace can never overflow", async () => {
+    const pool = await viem.deployContract("MockPool", [START[0], START[1], START[2]]);
+    const max = 10_000_000n;
+    const make = (d: bigint, g: bigint, e: bigint) =>
+      viem.deployContract("RatchetController", [pool.address, steward.account.address, guardian.account.address, COSMOS_CHAIN_ID, d, g, e, RULES]);
+    const ok = await make(max, max, max);
+    assert.equal(await ok.read.MAX_BLOCKS(), max);
+    const huge = 2n ** 64n - 1n;
+    for (const [d, g, e] of [[huge, GRACE, EPOCH], [DELAY, huge, EPOCH], [DELAY, GRACE, huge], [max + 1n, GRACE, EPOCH], [DELAY, 0n, EPOCH], [DELAY, GRACE, 0n]]) {
+      await viem.assertions.revertWithCustomError(make(d, g, e), ok, "BadConfig");
+    }
+  });
+
+  it("audit S1-3: two approvals racing for one dial: the first executed wins, the other goes stale; no double execution", async () => {
+    const { pool, ctl, asSteward, asStranger } = await deploy();
+    await ctl.write.tighten([LTV, 7000n], asSteward);
+    const a = await freshLoosen(ctl, pool, LTV, 7300n);
+    await ctl.write.queue([a, await sign(ctl, a)]);
+    const b = loosen(LTV, 7000n, 7200n, 1n, (await blockNumber()) + 500n); // signed against the same starting value
+    await ctl.write.queue([b, await sign(ctl, b)]);
+    await mine(DELAY);
+    await ctl.write.execute([1n], asStranger);
+    await viem.assertions.revertWithCustomError(ctl.write.execute([1n]), ctl, "NotQueued");
+    await viem.assertions.revertWithCustomErrorWithArgs(ctl.write.execute([0n]), ctl, "StaleApproval", [LTV, 7200n, 7000n]);
+    assert.equal((await ctl.read.pendingAt([0n]))[1], 5); // Stale
+    assert.equal(await pool.read.riskParam([LTV]), 7200n);
+    assert.equal((await ctl.read.dials())[LTV].usedThisEpoch, 200n);
+  });
+
+  it("audit S1-4: historyRange returns at most MAX_PAGE lines per call and pages cleanly", async () => {
+    const { ctl, asSteward } = await deploy();
+    const n = 230;
+    const caps = Array.from({ length: n }, (_, i) => START[1] - BigInt(i + 1));
+    for (let i = 0; i < n; i += 50) {
+      const chunk = caps.slice(i, i + 50);
+      await ctl.write.tightenMany([Array(chunk.length).fill(CAP), chunk], asSteward);
+    }
+    assert.equal(await ctl.read.historyLength(), BigInt(n));
+    const page1 = await ctl.read.historyRange([0n, 10_000n]);
+    assert.equal(page1.length, 200);
+    const page2 = await ctl.read.historyRange([200n, 200n]);
+    assert.equal(page2.length, n - 200);
+    assert.equal(page2[page2.length - 1].to, caps[n - 1]);
+    assert.equal((await ctl.read.historyRange([BigInt(n), 5n])).length, 0);
+    assert.equal((await ctl.read.historyRange([2n ** 255n, 2n ** 255n])).length, 0); // no overflow on start + count
+  });
+
   // ----------------------------------------------------------- properties
 
   it("property: with no guardian approval, no sequence of calls by anyone loosens any dial", async () => {
