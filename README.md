@@ -19,7 +19,7 @@ The headline: on testnet, a *valid* guardian signature asking to take LTV from 7
 | Guardian (cold key, ML-DSA-87 registered) | `qor1dum03zsarl64lp4l6tvfj7c24wjuacep8jz3rs` / `0x6F36F88a1d1Ff55f86bfd2d8997b0aaBa5cEe321` |
 | Deployer and relayer | `qor15wn84ske4dyqfj493uuh8uknwklprw4wstxswu` / `0xa3a67aC2d9aB4804Caa58f3973f2d375be11baaE` |
 
-Status page (reads the chain, no wallet): `web/` (run it with any static server; the GitHub Pages link goes here once published).
+**Status page:** [automationbot24x7.github.io/ratchet](https://automationbot24x7.github.io/ratchet/) reads the dials, the waiting room, the on-chain history and the guardian's registered ML-DSA-87 key straight from the testnet EVM RPC. No wallet needed. Source in [`web/`](web/).
 
 ### The demo, as real transactions
 
