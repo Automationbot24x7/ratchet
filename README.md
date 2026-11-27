@@ -134,6 +134,10 @@ The guardian flow by hand: `npm run ratchet prepare loosen ltv_bps 7500` (online
 
 Scaffolded with [`create-qorechain-dapp`](https://www.npmjs.com/package/create-qorechain-dapp) (Hardhat template). Built with [`@qorechain/sdk`](https://www.npmjs.com/package/@qorechain/sdk) and [`@qorechain/evm`](https://www.npmjs.com/package/@qorechain/evm) (ML-DSA-87 keys and signatures, hybrid signing, EVM windows, key registration), [Hardhat 3](https://hardhat.org) with viem, [viem](https://viem.sh), [CosmJS](https://github.com/cosmos/cosmjs), and IBM Plex fonts for the page.
 
+## How it was built
+
+Built by one person with an AI coding agent; the workflow, what the AI produced and what the human did are in [AI_USAGE.md](AI_USAGE.md).
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
