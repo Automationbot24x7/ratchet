@@ -1,5 +1,7 @@
 # Ratchet
 
+![Ratchet: a valid guardian signature asks LTV 70% to 105% and is refused by the per-epoch cap](docs/cover.jpg)
+
 **Easy to tighten. Hard to loosen.** Risk settings for a lending pool on the QoreChain EVM, guarded by two keys at two speeds.
 
 - A hot **steward** key sends EVM transactions through an **EVM window scoped to the controller**. Every call it can make moves a dial toward safety: lower the loan-to-value (LTV), lower the borrow cap, raise the fee floor, pause. It acts at once.
