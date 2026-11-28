@@ -109,7 +109,7 @@ npm test        # 24 passing
 ## Security docs
 
 - [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md): what Ratchet stops and, plainly, what it does not (a stolen steward key can still pause: that is the design).
-- **Audit:** two-stage QCAI audit (setting "Ethereum (EVM/Solidity)"). Stage 1 (score 72, 5 findings) is worked through finding by finding in [docs/AUDIT.md](docs/AUDIT.md): two fixes with regression tests, three documented false positives, then a v2 redeploy. Reports in [docs/audit/](docs/audit/).
+- **Audit:** two-stage QCAI audit (setting "Ethereum (EVM/Solidity)"): Stage 1 scored 72 with 5 findings, each worked through in [docs/AUDIT.md](docs/AUDIT.md) (two fixes with regression tests, three documented false positives, then a v2 redeploy); Stage 2 on the fixed code scored 78, answered line by line in the same file. Both reports are in [docs/audit/](docs/audit/).
 
 ## Run it yourself
 
