@@ -9,6 +9,8 @@
 
 The headline: on testnet, a *valid* guardian signature asking to take LTV from 70% to 105% was refused (`StepOverCap(0, 3500, 500)`). A post-quantum key is not a blank cheque: Ratchet assumes the cold key can be stolen too, so a valid signature buys a small, slow, visible change, never a large instant one.
 
+**Video (1:50):** [youtu.be/8mhXj3SpdMA](https://youtu.be/8mhXj3SpdMA). **Fest page:** [build.qorechain.io/p/ratchet](https://build.qorechain.io/p/ratchet).
+
 **Invariant, tested:** without a guardian approval, no sequence of calls by the steward or anyone else loosens any dial.
 
 ## Live on qorechain-diana (testnet, EVM chain 9800)
